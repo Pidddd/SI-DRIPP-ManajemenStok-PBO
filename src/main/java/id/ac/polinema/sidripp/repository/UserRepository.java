@@ -11,7 +11,7 @@ import java.sql.SQLException;
 public class UserRepository {
 
     public User findByUsername(String username) throws SQLException {
-        String sql = "select id_user, userame, password_hash, nama_lengkap from users where username = ?";
+        String sql = "select id_user, username, password_hash, nama_lengkap from users where username = ?";
         try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
