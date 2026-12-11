@@ -14,6 +14,7 @@ Program Studi D-IV Teknik Informatika, Politeknik Negeri Malang
 | 2 | Muhammad Toriq Januarsyah | 254107020075 | **Back-End Developer & QA** (`model/*` & `repository/*` — logika OOP, JDBC CRUD, & pengujian) |
 | 3 | I Gusti Agung Timothy P.A.P. | 254107020157 | **Front-End Developer & Dokumentasi** (`FormManajemenStok.java` — tabel stok, riwayat mutasi, & laporan) |
 | 4 | Inas Asami El Murtadho | 254107020165 | **Front-End Developer & UI/UX** (`FormLogin.java` & layout/styling komponen Swing) |
+
 ---
 
 ## 1. Struktur Folder & Package
