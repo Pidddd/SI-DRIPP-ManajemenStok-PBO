@@ -31,3 +31,5 @@ nbactions.xml
 *.log
 .DS_Store
 Thumbs.db
+
+src/main/java/id/ac/polinema/sidripp/config/DatabaseConnection.java
