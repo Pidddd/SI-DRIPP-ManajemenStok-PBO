@@ -64,7 +64,7 @@ public class ProdukRepository {
         return null;
     }
     
-    public void updateStock (Connection conn, int idProduct, int stokBaru) throws SQLException {
+    public void updateStok (Connection conn, int idProduct, int stokBaru) throws SQLException {
         String sql = "update products set stok_aktual = ? whre id_product = ?";
         
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
