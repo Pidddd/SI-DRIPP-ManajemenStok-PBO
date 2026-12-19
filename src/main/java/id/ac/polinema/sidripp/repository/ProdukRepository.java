@@ -13,9 +13,9 @@ import java.util.Map;
 
 public class ProdukRepository {
     
-    public Map<Integer, Produk> getAllasMap() throws SQLException {
+    public Map<Integer, Produk> getAllAsMap() throws SQLException {
         Map<Integer, Produk> mapProduk = new LinkedHashMap<>();
-        String sql = "select id_produk, kode_SKU, nama_barang, harga_beli, harga_jual, stok-aktual" 
+        String sql = "select id_product, kode_sku, nama_barang, harga_beli, harga_jual, stok_aktual " 
                             + "from products order by id_product asc"; 
             
         try (Connection conn = DatabaseConnection.getConnection();
@@ -31,8 +31,8 @@ public class ProdukRepository {
     
     public List<Produk> searchProduk(String keyword) throws SQLException {
         List<Produk> list = new ArrayList<>();
-        String sql = "select id_product, kode_SKU, nama_barang, harga_beli, harga_jual, stok_aktual"
-                            + "from products where nama_barang ilike ? or kode_SKU ilike ? order by id_product asc";
+        String sql = "select id_product, kode_sku, nama_barang, harga_beli, harga_jual, stok_aktual "
+                            + "from products where nama_barang ilike ? or kode_sku ilike ? order by id_product asc";
         String pola = "%" + keyword + "%";
             
         try (Connection conn = DatabaseConnection.getConnection();
@@ -48,9 +48,9 @@ public class ProdukRepository {
         return list;
     }
     
-    public Produk findbyId(int idProduct) throws SQLException {
-        String sql = "select id_prodct, kode_SKU, nama_barang, harga_beli, harga_jual, stok_aktual"
-                        + "from products where id_products =?";
+    public Produk findById(int idProduct) throws SQLException {
+        String sql = "select id_product, kode_sku, nama_barang, harga_beli, harga_jual, stok_aktual "
+                        + "from products where id_product = ?";
         
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -65,7 +65,7 @@ public class ProdukRepository {
     }
     
     public void updateStok (Connection conn, int idProduct, int stokBaru) throws SQLException {
-        String sql = "update products set stok_aktual = ? whre id_product = ?";
+        String sql = "update products set stok_aktual = ? where id_product = ?";
         
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, stokBaru);
@@ -77,7 +77,7 @@ public class ProdukRepository {
     private Produk mapRow(ResultSet rs) throws SQLException {
         return new Produk(
                 rs.getInt("id_product"),
-                rs.getString("kode_SKU"),
+                rs.getString("kode_sku"),
                 rs.getString("nama_barang"),
                 rs.getInt("harga_beli"),
                 rs.getInt("harga_jual"),

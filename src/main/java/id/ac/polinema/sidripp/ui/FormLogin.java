@@ -125,6 +125,8 @@ public class FormLogin extends javax.swing.JFrame {
                 usernameField.requestFocus();
             } else {
                 JOptionPane.showMessageDialog(this, "Login berhasil! Selamat Datang," + user.getNamaLengkap() + ".", "Login Berhasil", JOptionPane.INFORMATION_MESSAGE);
+                this.dispose();
+                new FormDaftarStok(user).setVisible(true);
             }
         } catch (SQLException ex) {
             System.err.println("Log DB: "+ ex.getMessage());

@@ -12,7 +12,7 @@ public class Produk {
     public Produk() {
     }
 
-    public Produk(int idProduc, String kodeSku, String namaBarang, int hargaBeli, int hargaJual, int stokAktual) {
+    public Produk(int idProduct, String kodeSku, String namaBarang, int hargaBeli, int hargaJual, int stokAktual) {
         this.idProduct = idProduct;
         this.kodeSku = kodeSku;
         this.namaBarang = namaBarang;
@@ -50,7 +50,7 @@ public class Produk {
     }
 
     public void setHargaBeli(int hargaBeli) {
-        this.hargaBeli = hargaBeli;;
+        this.hargaBeli = hargaBeli;
     }
 
     public int getHargaJual() {
