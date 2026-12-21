@@ -4,6 +4,18 @@
  */
 package id.ac.polinema.sidripp.ui;
 
+import id.ac.polinema.sidripp.model.AktivitasStok;
+import id.ac.polinema.sidripp.model.User;
+import id.ac.polinema.sidripp.repository.MutasiRepository;
+import id.ac.polinema.sidripp.repository.MutasiRepositoryImpl; 
+import id.ac.polinema.sidripp.repository.ProdukRepository;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+
 /**
  *
  * @author WINDOWS
@@ -11,13 +23,86 @@ package id.ac.polinema.sidripp.ui;
 public class FormRiwayatMutasi extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormRiwayatMutasi.class.getName());
+    
+        private User userAktif;
+    private final ProdukRepository produkRepository = new ProdukRepository();
+    private final MutasiRepository mutasiRepository = new MutasiRepositoryImpl(produkRepository);
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+
+    public FormRiwayatMutasi() {
+        initComponents();
+    }
+
+    public FormRiwayatMutasi(User userAktif) {
+        initComponents();
+        this.userAktif = userAktif;
+        configureWindow();
+        configureSelectionListener();
+        loadDataMutasi("");
+    }
+
+    private void configureWindow() {
+        setTitle("SI-DRIPP - Riwayat Mutasi Stok");
+        setLocationRelativeTo(null);
+        if (userAktif != null) {
+            adminInfoLabel.setText("Admin: " + userAktif.getNamaLengkap());
+        }
+    }
+
+    private void configureSelectionListener() {
+        mutasiTable.getSelectionModel().addListSelectionListener(evt -> {
+            if (!evt.getValueIsAdjusting()) {
+                int row = mutasiTable.getSelectedRow();
+                if (row >= 0) {
+                    String status = mutasiTable.getValueAt(row, 9).toString();
+                    boolean isAktif = "AKTIF".equalsIgnoreCase(status);
+                    editKeteranganButton.setEnabled(isAktif);
+                    batalkanButton.setEnabled(isAktif);
+                } else {
+                    editKeteranganButton.setEnabled(false);
+                    batalkanButton.setEnabled(false);
+                }
+            }
+        });
+    }
+
+    private void loadDataMutasi(String keyword) {
+        DefaultTableModel model = (DefaultTableModel) mutasiTable.getModel();
+        model.setRowCount(0);
+        try {
+            List<AktivitasStok> list = mutasiRepository.findAll(keyword);
+            for (AktivitasStok a : list) {
+                String tanggal = (a.getTanggalMutasi() != null)
+                        ? dateFormat.format(a.getTanggalMutasi()) : "-";
+                model.addRow(new Object[]{
+                    a.getIdMutasi(),
+                    tanggal,
+                    a.getProduk().getKodeSku(),
+                    a.getProduk().getNamaBarang(),
+                    a.getJenisAktivitas(),
+                    a.getInfoPerubahan(),
+                    a.getStokSebelum(),
+                    a.getStokSesudah(),
+                    a.getKeterangan(),
+                    a.getStatus(),
+                    a.getUser().getNamaLengkap()
+                });
+            }
+            editKeteranganButton.setEnabled(false);
+            batalkanButton.setEnabled(false);
+        } catch (SQLException e) {
+            System.err.println("Log DB (loadDataMutasi): " + e.getMessage());
+            JOptionPane.showMessageDialog(this,
+                "Data riwayat mutasi tidak dapat dimuat karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu klik tombol Reset untuk mencoba lagi.",
+                "Gangguan Koneksi Data",
+                JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
     /**
      * Creates new form FormRiwayatMutasi
      */
-    public FormRiwayatMutasi() {
-        initComponents();
-    }
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -120,9 +205,82 @@ public class FormRiwayatMutasi extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+        private void cariButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        loadDataMutasi(cariField.getText().trim());
+    }
+
+    private void resetButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        cariField.setText("");
+        loadDataMutasi("");
+    }
+
+    private void editKeteranganButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        int row = mutasiTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        int idMutasi = Integer.parseInt(mutasiTable.getValueAt(row, 0).toString());
+        Object ketObj = mutasiTable.getValueAt(row, 8);
+        String keteranganLama = (ketObj != null) ? ketObj.toString() : "";
+
+        String ketBaru = JOptionPane.showInputDialog(this, "Masukkan keterangan baru:", keteranganLama);
+        if (ketBaru != null && !ketBaru.trim().isEmpty()) {
+            try {
+                mutasiRepository.updateKeterangan(idMutasi, ketBaru.trim());
+                loadDataMutasi(cariField.getText().trim());
+            } catch (SQLException e) {
+                System.err.println("Log DB (updateKeterangan): " + e.getMessage());
+                JOptionPane.showMessageDialog(this,
+                    "Perubahan keterangan gagal disimpan karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu coba ulangi beberapa saat lagi.",
+                    "Gangguan Koneksi Data",
+                    JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void batalkanButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        int row = mutasiTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        int idMutasi = Integer.parseInt(mutasiTable.getValueAt(row, 0).toString());
+
+        int konfirm = JOptionPane.showConfirmDialog(this,
+            "Yakin membatalkan mutasi ID #" + idMutasi + "? Stok produk akan dikembalikan ke stok sebelum mutasi.",
+            "Konfirmasi Pembatalan",
+            JOptionPane.YES_NO_OPTION);
+        if (konfirm == JOptionPane.YES_OPTION) {
+            try {
+                mutasiRepository.batalkanMutasi(idMutasi);
+                JOptionPane.showMessageDialog(this,
+                    "Mutasi berhasil dibatalkan dan stok dikembalikan.",
+                    "Sukses",
+                    JOptionPane.INFORMATION_MESSAGE);
+                loadDataMutasi(cariField.getText().trim());
+            } catch (SQLException e) {
+                System.err.println("Log DB (batalkanMutasi): " + e.getMessage());
+                JOptionPane.showMessageDialog(this,
+                    "Pembatalan mutasi tidak dapat diproses. Pastikan data belum dibatalkan sebelumnya dan layanan database sedang aktif, lalu muat ulang halaman dengan tombol Reset.",
+                    "Pembatalan Gagal",
+                    JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        int konfirm = JOptionPane.showConfirmDialog(this,
+            "Yakin ingin keluar dari akun admin?",
+            "Konfirmasi Logout",
+            JOptionPane.YES_NO_OPTION);
+        if (konfirm == JOptionPane.YES_OPTION) {
+            this.dispose();
+            new FormLogin().setVisible(true);
+        }
+    }
 
     private void kembaliButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kembaliButtonActionPerformed
-        // TODO add your handling code here:
+        this.dispose();
+        new FormDaftarStok(userAktif).setVisible(true);
     }//GEN-LAST:event_kembaliButtonActionPerformed
 
     /**
