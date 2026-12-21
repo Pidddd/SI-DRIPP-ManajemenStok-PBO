@@ -7,7 +7,7 @@ package id.ac.polinema.sidripp.ui;
 import id.ac.polinema.sidripp.model.AktivitasStok;
 import id.ac.polinema.sidripp.model.User;
 import id.ac.polinema.sidripp.repository.MutasiRepository;
-import id.ac.polinema.sidripp.repository.MutasiRepositoryImpl; 
+import id.ac.polinema.sidripp.repository.MutasiRepositoryImpl;
 import id.ac.polinema.sidripp.repository.ProdukRepository;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
@@ -15,16 +15,15 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
-
 /**
  *
  * @author WINDOWS
  */
 public class FormRiwayatMutasi extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormRiwayatMutasi.class.getName());
-    
-        private User userAktif;
+
+    private User userAktif;
     private final ProdukRepository produkRepository = new ProdukRepository();
     private final MutasiRepository mutasiRepository = new MutasiRepositoryImpl(produkRepository);
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
@@ -36,9 +35,16 @@ public class FormRiwayatMutasi extends javax.swing.JFrame {
     public FormRiwayatMutasi(User userAktif) {
         initComponents();
         this.userAktif = userAktif;
-        configureWindow();
-        configureSelectionListener();
-        loadDataMutasi("");
+        try {
+            configureWindow();
+            configureSelectionListener();
+            loadDataMutasi("");
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this,
+                    "Gagal memuat halaman Riwayat Mutasi: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void configureWindow() {
@@ -47,6 +53,13 @@ public class FormRiwayatMutasi extends javax.swing.JFrame {
         if (userAktif != null) {
             adminInfoLabel.setText("Admin: " + userAktif.getNamaLengkap());
         }
+
+        setSize(950, 520);
+        editKeteranganButton.addActionListener(this::editKeteranganButtonActionPerformed);
+        batalkanButton.addActionListener(this::batalkanButtonActionPerformed);
+        logoutButton.addActionListener(this::logoutButtonActionPerformed);
+        cariButton.addActionListener(this::cariButtonActionPerformed);
+        resetButton.addActionListener(this::resetButtonActionPerformed);
     }
 
     private void configureSelectionListener() {
@@ -93,17 +106,15 @@ public class FormRiwayatMutasi extends javax.swing.JFrame {
         } catch (SQLException e) {
             System.err.println("Log DB (loadDataMutasi): " + e.getMessage());
             JOptionPane.showMessageDialog(this,
-                "Data riwayat mutasi tidak dapat dimuat karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu klik tombol Reset untuk mencoba lagi.",
-                "Gangguan Koneksi Data",
-                JOptionPane.ERROR_MESSAGE);
+                    "Data riwayat mutasi tidak dapat dimuat karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu klik tombol Reset untuk mencoba lagi.",
+                    "Gangguan Koneksi Data",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
     /**
      * Creates new form FormRiwayatMutasi
      */
-    
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -231,9 +242,9 @@ public class FormRiwayatMutasi extends javax.swing.JFrame {
             } catch (SQLException e) {
                 System.err.println("Log DB (updateKeterangan): " + e.getMessage());
                 JOptionPane.showMessageDialog(this,
-                    "Perubahan keterangan gagal disimpan karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu coba ulangi beberapa saat lagi.",
-                    "Gangguan Koneksi Data",
-                    JOptionPane.ERROR_MESSAGE);
+                        "Perubahan keterangan gagal disimpan karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu coba ulangi beberapa saat lagi.",
+                        "Gangguan Koneksi Data",
+                        JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -246,32 +257,32 @@ public class FormRiwayatMutasi extends javax.swing.JFrame {
         int idMutasi = Integer.parseInt(mutasiTable.getValueAt(row, 0).toString());
 
         int konfirm = JOptionPane.showConfirmDialog(this,
-            "Yakin membatalkan mutasi ID #" + idMutasi + "? Stok produk akan dikembalikan ke stok sebelum mutasi.",
-            "Konfirmasi Pembatalan",
-            JOptionPane.YES_NO_OPTION);
+                "Yakin membatalkan mutasi ID #" + idMutasi + "? Stok produk akan dikembalikan ke stok sebelum mutasi.",
+                "Konfirmasi Pembatalan",
+                JOptionPane.YES_NO_OPTION);
         if (konfirm == JOptionPane.YES_OPTION) {
             try {
                 mutasiRepository.batalkanMutasi(idMutasi);
                 JOptionPane.showMessageDialog(this,
-                    "Mutasi berhasil dibatalkan dan stok dikembalikan.",
-                    "Sukses",
-                    JOptionPane.INFORMATION_MESSAGE);
+                        "Mutasi berhasil dibatalkan dan stok dikembalikan.",
+                        "Sukses",
+                        JOptionPane.INFORMATION_MESSAGE);
                 loadDataMutasi(cariField.getText().trim());
             } catch (SQLException e) {
                 System.err.println("Log DB (batalkanMutasi): " + e.getMessage());
                 JOptionPane.showMessageDialog(this,
-                    "Pembatalan mutasi tidak dapat diproses. Pastikan data belum dibatalkan sebelumnya dan layanan database sedang aktif, lalu muat ulang halaman dengan tombol Reset.",
-                    "Pembatalan Gagal",
-                    JOptionPane.ERROR_MESSAGE);
+                        "Pembatalan mutasi tidak dapat diproses. Pastikan data belum dibatalkan sebelumnya dan layanan database sedang aktif, lalu muat ulang halaman dengan tombol Reset.",
+                        "Pembatalan Gagal",
+                        JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
     private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {
         int konfirm = JOptionPane.showConfirmDialog(this,
-            "Yakin ingin keluar dari akun admin?",
-            "Konfirmasi Logout",
-            JOptionPane.YES_NO_OPTION);
+                "Yakin ingin keluar dari akun admin?",
+                "Konfirmasi Logout",
+                JOptionPane.YES_NO_OPTION);
         if (konfirm == JOptionPane.YES_OPTION) {
             this.dispose();
             new FormLogin().setVisible(true);

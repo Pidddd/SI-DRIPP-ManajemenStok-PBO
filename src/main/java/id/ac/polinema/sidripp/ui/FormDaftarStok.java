@@ -195,8 +195,9 @@ public class FormDaftarStok extends javax.swing.JFrame {
     }//GEN-LAST:event_stockOpnameButtonActionPerformed
 
     private void riwayatButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_riwayatButtonActionPerformed
+        FormRiwayatMutasi formRiwayatMutasi = new FormRiwayatMutasi(userAktif);
+        formRiwayatMutasi.setVisible(true);
         this.dispose();
-        new FormRiwayatMutasi(userAktif).setVisible(true);
     }//GEN-LAST:event_riwayatButtonActionPerformed
 
     private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed

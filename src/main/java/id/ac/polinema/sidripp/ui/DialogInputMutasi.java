@@ -35,9 +35,10 @@ public class DialogInputMutasi extends javax.swing.JDialog {
         this.userAktif = userAktif;
         this.produkRepository = produkRepo;
         this.mutasiRepository = mutasiRepo;
+        produkCombo.addActionListener(this::produkComboActionPerformed);
         configureDialog(parent);
         loadProdukCombo();
-
+        
         ((javax.swing.JComponent) getContentPane()).setBorder(
                 javax.swing.BorderFactory.createCompoundBorder(
                         javax.swing.BorderFactory.createLineBorder(java.awt.Color.GRAY, 1),
@@ -211,7 +212,7 @@ public class DialogInputMutasi extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
+        simpanButtonActionPerformed(evt);
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
