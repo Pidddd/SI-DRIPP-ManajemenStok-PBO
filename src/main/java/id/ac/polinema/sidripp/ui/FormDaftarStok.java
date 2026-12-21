@@ -6,8 +6,8 @@ package id.ac.polinema.sidripp.ui;
 
 import id.ac.polinema.sidripp.model.Produk;
 import id.ac.polinema.sidripp.model.User;
-//import id.ac.polinema.sidripp.repository.MutasiRepository;
-//import id.ac.polinema.sidripp.repository.MutasiRepositoryImpl;
+import id.ac.polinema.sidripp.repository.MutasiRepository;
+import id.ac.polinema.sidripp.repository.MutasiRepositoryImpl;
 import id.ac.polinema.sidripp.repository.ProdukRepository;
 import java.sql.SQLException;
 import java.text.NumberFormat;
@@ -21,66 +21,65 @@ import javax.swing.table.DefaultTableModel;
  * @author toriq
  */
 public class FormDaftarStok extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormDaftarStok.class.getName());
     private User userAktif;
     private final ProdukRepository produkRepo = new ProdukRepository();
-    //private final MutasiRepository mutasiRepo = new MutasiRepositotyImpl(produkRepo);
-    
+    private final MutasiRepository mutasiRepo = new MutasiRepositoryImpl(produkRepo);
+
     /**
      * Creates new form FormDaftarStok
      */
     public FormDaftarStok() {
         initComponents();
     }
-    
+
     public FormDaftarStok(User userAktif) {
         initComponents();
         this.userAktif = userAktif;
         configureWindow();
         loadDataProduk("");
     }
-    
+
     private void configureWindow() {
         String nama = (userAktif != null) ? userAktif.getNamaLengkap() : "-";
         setTitle("SI-DRIPP Daftar Stok Produk (" + nama + ")");
         adminInfoLabel.setText("Admin: " + nama);
         setLocationRelativeTo(null);
-        }
-    
+    }
+
     private String formatRupiah(int nominal) {
         NumberFormat nf = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
         nf.setMaximumFractionDigits(0);
         return nf.format(nominal);
     }
-    
-    private void loadDataProduk (String keyword) {
+
+    private void loadDataProduk(String keyword) {
         DefaultTableModel model = (DefaultTableModel) produkTable.getModel();
         model.setRowCount(0);
-        
+
         try {
             Collection<Produk> daftarProduk;
-            if (keyword == null || keyword.trim().isEmpty()) { 
+            if (keyword == null || keyword.trim().isEmpty()) {
                 daftarProduk = produkRepo.getAllAsMap().values();
             } else {
                 daftarProduk = produkRepo.searchProduk(keyword.trim());
             }
-            
+
             for (Produk p : daftarProduk) {
-                model.addRow(new Object[] {
+                model.addRow(new Object[]{
                     p.getIdProduct(),
                     p.getKodeSku(),
                     p.getNamaBarang(),
                     formatRupiah(p.getHargaBeli()),
                     formatRupiah(p.getHargaJual()),
-                    p.getStokAktual(),
-                });
+                    p.getStokAktual(),});
             }
         } catch (SQLException ex) {
             System.err.println("Log DB (loadDataProduk): " + ex.getMessage());
             JOptionPane.showMessageDialog(this,
                     "Data produk tidak dapat dimuat saat ini karena gangguan koneksi penyimpanan data. "
-                            + "Pastikan layanan database sudah aktif lalu klik tombol Reset untuk mencoba lagi.", 
+                    + "Pastikan layanan database sudah aktif lalu klik tombol Reset untuk mencoba lagi.",
                     "Gangguan Koneksi Data", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -185,25 +184,23 @@ public class FormDaftarStok extends javax.swing.JFrame {
     }//GEN-LAST:event_cariFieldActionPerformed
 
     private void stokMasukButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_stokMasukButtonActionPerformed
-        // new DialogInputMutasi(thi, "STOK_MASUK, userAktif, produkRepo, mutasiRepo).setVisible(true);
-        // loadDataProduk(cariField.getText().trim());
-        JOptionPane.showMessageDialog(this, "Fitur Stok Masuk menunggu integrasi inas & Timoty.");
+        new DialogInputMutasi(this, "STOK_MASUK", userAktif, produkRepo, mutasiRepo).setVisible(true);
+        loadDataProduk(cariField.getText().trim());
+//        JOptionPane.showMessageDialog(this, "Fitur Stok Masuk menunggu integrasi inas & Timoty.");
     }//GEN-LAST:event_stokMasukButtonActionPerformed
 
     private void stockOpnameButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_stockOpnameButtonActionPerformed
-        // new DialogMutasi(this, "STOCK_OPNAME", userAktif, produkRepo, mutasiRepo).setVisible(true);
-        // loadDataProduk(cariField.getText().trim()));
-        JOptionPane.showMessageDialog(this, "Fitur Stock Opname menunggu integrasi Inas & Timothy.");
+        new DialogInputMutasi(this, "STOCK_OPNAME", userAktif, produkRepo, mutasiRepo).setVisible(true);
+        loadDataProduk(cariField.getText().trim());
     }//GEN-LAST:event_stockOpnameButtonActionPerformed
 
     private void riwayatButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_riwayatButtonActionPerformed
-        // this.dispose();
-        // new FormRiwayatMutasi(userAktif).setVisible(true);
-        JOptionPane.showMessageDialog(this, "Fitur Riwayat Mutasi menunggu integrasi Timothy.");
+        this.dispose();
+        new FormRiwayatMutasi(userAktif).setVisible(true);
     }//GEN-LAST:event_riwayatButtonActionPerformed
 
     private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
-        int konfirmasi = JOptionPane.showConfirmDialog(this,"Yakin ingin keluar dari aku admin?", "Konfrimasi Logout",
+        int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin keluar dari aku admin?", "Konfrimasi Logout",
                 JOptionPane.YES_NO_OPTION);
         if (konfirmasi == JOptionPane.YES_NO_OPTION) {
             this.dispose();;

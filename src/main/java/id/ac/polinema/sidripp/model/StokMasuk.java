@@ -11,6 +11,10 @@ public class StokMasuk extends AktivitasStok {
         this.status = "AKTIF";
         this.stokSesudah = hitungStokBaru();
     }
+
+    public StokMasuk(int aInt, Produk produk, User user, int aInt0, int aInt1, int aInt2, String string, String string0, Timestamp timestamp) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
     public int getJumlahMasuk(){
         return jumlahMasuk;
     }

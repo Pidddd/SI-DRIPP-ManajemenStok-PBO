@@ -15,20 +15,20 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 
 public class DialogInputMutasi extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogInputMutasi.class.getName());
 
     private String jenisAktivitas;
     private User userAktif;
     private ProdukRepository produkRepository;
     private MutasiRepository mutasiRepository;
-    
-    public DialogInputMutasi(java.awt.Frame parent, boolean modal){ 
+
+    public DialogInputMutasi(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
     }
-    
-    public DialogInputMutasi(java.awt.Frame parent, String jenisAktivitas, User userAktif, ProdukRepository produkRepo, MutasiRepository mutasiRepo){
+
+    public DialogInputMutasi(java.awt.Frame parent, String jenisAktivitas, User userAktif, ProdukRepository produkRepo, MutasiRepository mutasiRepo) {
         super(parent, true);
         initComponents();
         this.jenisAktivitas = jenisAktivitas;
@@ -37,8 +37,18 @@ public class DialogInputMutasi extends javax.swing.JDialog {
         this.mutasiRepository = mutasiRepo;
         configureDialog(parent);
         loadProdukCombo();
+
+        ((javax.swing.JComponent) getContentPane()).setBorder(
+                javax.swing.BorderFactory.createCompoundBorder(
+                        javax.swing.BorderFactory.createLineBorder(java.awt.Color.GRAY, 1),
+                        javax.swing.BorderFactory.createEmptyBorder(15, 20, 15, 20)
+                )
+        );
+        setSize(450, 280);
+        setLocationRelativeTo(getParent());
     }
-    private void configureDialog(java.awt.Frame parent){
+
+    private void configureDialog(java.awt.Frame parent) {
         if ("STOK_MASUK".equals(this.jenisAktivitas)) {
             setTitle("Input Stok Masuk");
             jumlahLabel.setText("Jumlah Masuk:");
@@ -50,7 +60,8 @@ public class DialogInputMutasi extends javax.swing.JDialog {
         pack();
         setLocationRelativeTo(parent);
     }
-    private void loadProdukCombo(){
+
+    private void loadProdukCombo() {
         produkCombo.removeAllItems();
         try {
             for (Produk p : produkRepository.getAllAsMap().values()) {
@@ -60,19 +71,21 @@ public class DialogInputMutasi extends javax.swing.JDialog {
         } catch (SQLException e) {
             System.err.println("Log DB (loadProdukCombo): " + e.getMessage());
             JOptionPane.showMessageDialog(this,
-                "Daftar produk tidak dapat dimuat karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif, lalu tutup dan buka kembali jendela ini.",
-                "Gangguan Koneksi Data",
-                JOptionPane.ERROR_MESSAGE);
+                    "Daftar produk tidak dapat dimuat karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif, lalu tutup dan buka kembali jendela ini.",
+                    "Gangguan Koneksi Data",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
-    private void updateLabelStok(){
+
+    private void updateLabelStok() {
         Produk selected = (Produk) produkCombo.getSelectedItem();
-        if (selected != null){
+        if (selected != null) {
             stokSaatIniValueLabel.setText(String.valueOf(selected.getStokAktual()));
         } else {
             stokSaatIniValueLabel.setText("0");
         }
     }
+
     private void produkComboActionPerformed(java.awt.event.ActionEvent evt) {
         updateLabelStok();
     }
@@ -85,9 +98,9 @@ public class DialogInputMutasi extends javax.swing.JDialog {
         Produk produkTerpilih = (Produk) produkCombo.getSelectedItem();
         if (produkTerpilih == null) {
             JOptionPane.showMessageDialog(this,
-                "Belum ada produk yang dipilih. Silakan pilih salah satu produk dari daftar terlebih dahulu.",
-                "Data Belum Lengkap",
-                JOptionPane.WARNING_MESSAGE);
+                    "Belum ada produk yang dipilih. Silakan pilih salah satu produk dari daftar terlebih dahulu.",
+                    "Data Belum Lengkap",
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -96,46 +109,46 @@ public class DialogInputMutasi extends javax.swing.JDialog {
             nilaiInput = Integer.parseInt(jumlahField.getText().trim());
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
-                "Jumlah yang dimasukkan harus berupa angka bulat (contoh: 10). Silakan perbaiki isian Anda tanpa huruf atau tanda baca.",
-                "Format Angka Salah",
-                JOptionPane.ERROR_MESSAGE);
+                    "Jumlah yang dimasukkan harus berupa angka bulat (contoh: 10). Silakan perbaiki isian Anda tanpa huruf atau tanda baca.",
+                    "Format Angka Salah",
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         if ("STOK_MASUK".equals(jenisAktivitas) && nilaiInput <= 0) {
             JOptionPane.showMessageDialog(this,
-                "Jumlah stok masuk harus lebih dari 0. Silakan masukkan angka minimal 1.",
-                "Jumlah Tidak Sesuai",
-                JOptionPane.ERROR_MESSAGE);
+                    "Jumlah stok masuk harus lebih dari 0. Silakan masukkan angka minimal 1.",
+                    "Jumlah Tidak Sesuai",
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         if ("STOCK_OPNAME".equals(jenisAktivitas) && nilaiInput < 0) {
             JOptionPane.showMessageDialog(this,
-                "Stok fisik aktual tidak boleh kurang dari 0. Silakan periksa kembali hasil hitungan fisik dan masukkan angka 0 atau lebih.",
-                "Jumlah Tidak Sesuai",
-                JOptionPane.ERROR_MESSAGE);
+                    "Stok fisik aktual tidak boleh kurang dari 0. Silakan periksa kembali hasil hitungan fisik dan masukkan angka 0 atau lebih.",
+                    "Jumlah Tidak Sesuai",
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         String keterangan = keteranganField.getText().trim();
         AktivitasStok aktivitas = "STOK_MASUK".equals(jenisAktivitas)
-            ? new StokMasuk(produkTerpilih, userAktif, nilaiInput, keterangan)
-            : new StockOpname(produkTerpilih, userAktif, nilaiInput, keterangan);
+                ? new StokMasuk(produkTerpilih, userAktif, nilaiInput, keterangan)
+                : new StockOpname(produkTerpilih, userAktif, nilaiInput, keterangan);
 
         try {
             mutasiRepository.save(aktivitas);
             JOptionPane.showMessageDialog(this,
-                "Data mutasi stok berhasil disimpan!",
-                "Sukses",
-                JOptionPane.INFORMATION_MESSAGE);
+                    "Data mutasi stok berhasil disimpan!",
+                    "Sukses",
+                    JOptionPane.INFORMATION_MESSAGE);
             dispose();
         } catch (SQLException ex) {
             System.err.println("Log DB (simpanMutasi): " + ex.getMessage());
             JOptionPane.showMessageDialog(this,
-                "Data mutasi stok gagal disimpan karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu klik Simpan kembali.",
-                "Gangguan Koneksi Data",
-                JOptionPane.ERROR_MESSAGE);
+                    "Data mutasi stok gagal disimpan karena gangguan koneksi penyimpanan data. Pastikan layanan database sudah aktif lalu klik Simpan kembali.",
+                    "Gangguan Koneksi Data",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -145,11 +158,11 @@ public class DialogInputMutasi extends javax.swing.JDialog {
         jLabel1 = new javax.swing.JLabel();
         produkCombo = new javax.swing.JComboBox<>();
         jumlahLabel = new javax.swing.JLabel();
-        keteranganField = new javax.swing.JTextField();
+        jumlahField = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         stokSaatIniValueLabel = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        jumlahField = new javax.swing.JTextField();
+        keteranganField = new javax.swing.JTextField();
         buttonsPanel = new javax.swing.JPanel();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
@@ -166,7 +179,9 @@ public class DialogInputMutasi extends javax.swing.JDialog {
 
         jumlahLabel.setText("Jumlah Masuk : ");
         formPanel.add(jumlahLabel);
-        formPanel.add(keteranganField);
+
+        jumlahField.addActionListener(this::jumlahFieldActionPerformed);
+        formPanel.add(jumlahField);
 
         jLabel2.setText("Stok saat ini :");
         formPanel.add(jLabel2);
@@ -176,7 +191,7 @@ public class DialogInputMutasi extends javax.swing.JDialog {
 
         jLabel3.setText("Keterangan : ");
         formPanel.add(jLabel3);
-        formPanel.add(jumlahField);
+        formPanel.add(keteranganField);
 
         getContentPane().add(formPanel, java.awt.BorderLayout.CENTER);
 
@@ -187,6 +202,7 @@ public class DialogInputMutasi extends javax.swing.JDialog {
         buttonsPanel.add(jButton1);
 
         jButton2.setText("Batal");
+        jButton2.addActionListener(this::jButton2ActionPerformed);
         buttonsPanel.add(jButton2);
 
         getContentPane().add(buttonsPanel, java.awt.BorderLayout.SOUTH);
@@ -197,6 +213,14 @@ public class DialogInputMutasi extends javax.swing.JDialog {
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        this.dispose();
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jumlahFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jumlahFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jumlahFieldActionPerformed
 
     /**
      * @param args the command line arguments

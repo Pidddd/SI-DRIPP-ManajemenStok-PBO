@@ -56,6 +56,9 @@ public abstract class AktivitasStok {
     public void setUser(User user){
         this.user = user;
     }
+    public int getStokSebelum(){
+        return stokSebelum;
+    }
     public void setStokSebelum(int stokSebelum){
         this.stokSebelum = stokSebelum;
     }
